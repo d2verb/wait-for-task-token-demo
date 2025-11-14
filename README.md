@@ -14,10 +14,10 @@ sam build
 sam deploy --guided
 
 # In the Step Functions console, start the state machine with empty input
-# Copy the task token from the Question state output
+# Copy the task token from the Question state output and url encode it
 
 # Resume the execution via the callback API
-curl "$CallbackApiEndpoint/callback?token=<TASK_TOKEN>&answer=42"
+curl "$CallbackApiEndpoint/callback?token=<URL_ENCODED_TASK_TOKEN>&answer=42"
 
 # Execution succeeds when the answer is 42; any other value ends in Failed
 ```
