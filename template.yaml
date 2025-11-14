@@ -1,0 +1,55 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  wait-for-task-token
+  Sample SAM Template for wait-for-task-token
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 3
+    CodeUri: src/
+    Architectures:
+      - x86_64
+
+Parameters:
+  StateMachineName:
+    Type: String
+    Default: 'wait-for-task-token-statemachine'
+
+Resources:
+  QuestionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: question.lambda_handler
+  CallbackFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: callback.lambda_handler
+      Policies:
+        - Statement:
+          - Effect: Allow
+            Action:
+              - states:SendTaskSuccess
+              - states:SendTaskFailure
+            Resource: "*"
+      Events:
+        HttpCallback:
+          Type: HttpApi
+          Properties:
+            Path: /callback
+            Method: GET
+  StateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: !Sub ${StateMachineName}
+      DefinitionUri: statemachine/asl.json
+      DefinitionSubstitutions:
+        QuestionFunctionArn: !GetAtt QuestionFunction.Arn
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref QuestionFunction
+
+Outputs:
+  CallbackApiEndpoint:
+    Value: !GetAtt ServerlessHttpApi.ApiEndpoint

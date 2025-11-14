@@ -1,0 +1,35 @@
+{
+  "StartAt": "Question",
+  "States": {
+    "Question": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${QuestionFunctionArn}",
+        "Payload": {
+          "token.$": "$$.Task.Token",
+        }
+      },
+      "Next": "Check Answer"
+    },
+    "Check Answer": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.answer",
+          "NumericEquals": 42,
+          "Next": "Succeeded"
+        }
+      ],
+      "Default": "Failed"
+    },
+    "Succeeded": {
+      "Type": "Succeed"
+    },
+    "Failed": {
+      "Type": "Fail",
+      "Error": "Wrong Answer",
+      "Cause": "The answer was not 42"
+    }
+  }
+}
