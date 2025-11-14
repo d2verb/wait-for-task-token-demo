@@ -1,5 +1,6 @@
 import json
 
+
 def lambda_handler(event, context):
     token = event.get("token")
 
@@ -8,5 +9,5 @@ def lambda_handler(event, context):
 
     return {
         "token": token,
-        "message": "Choose a number and call the api to send it to us"
+        "message": "Choose a number and call the api to send it to us",
     }
